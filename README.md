@@ -1,4 +1,8 @@
-# VEIL — Private AI
+# VEIL: Private AI
+
+[![tests](https://github.com/Ali2191/veil/actions/workflows/test.yml/badge.svg)](https://github.com/Ali2191/veil/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-green)
 
 A Chrome extension that replaces private details with placeholders before they reach an AI chat, then restores the real values locally in the reply.
 
@@ -13,9 +17,12 @@ Works on **any AI chat website**. ChatGPT, Claude, Gemini, Perplexity, Copilot, 
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and select this folder.
-3. Pin VEIL to the toolbar.
+VEIL is not in the Chrome Web Store yet, so you load it from this repository. You need Chrome 116 or newer.
+
+1. Download the code: **Code > Download ZIP** and unzip it, or `git clone https://github.com/Ali2191/veil.git`.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `veil` folder.
+4. Pin VEIL to the toolbar.
 
 ## How it works
 
@@ -79,9 +86,6 @@ Full policy: [PRIVACY.md](PRIVACY.md).
 ### Limits
 
 - **Natural names** replace words the page may also use elsewhere: if a stand-in first name appears in the site's own text (a sidebar title, say), VEIL shows the real name there too while that mapping exists. Placeholders never have this problem, so they stay the default.
-- Uncommon names with no cue and not in any list (*Zorblax went home*) can still be missed; add them under **Vault → Always protect**.
-- Famous people are treated as names. Add them to **Never protect** if the AI needs them.
-
 - Restoring real values in the page means the site's scripts *could* read them from the page. For the strictest setup, turn off **Show real values in replies** in Settings and read replies in the Restore tab.
 - In the default mode, the site can see keystrokes before you press Send. Strict mode shortens that window to the moment you finish each detail.
 - Replies shown inside editable blocks (e.g. ChatGPT's email cards) keep their placeholders, because the site saves edits made there. Use the **Copy with real values** button shown on the block.
@@ -121,12 +125,6 @@ tests/               node --test tests/*.test.js
 ## Tests
 
 ```
-node --test tests/*.test.js
-```
-
-## Tests
-
-```
 npm test
 ```
 
@@ -138,3 +136,11 @@ npm run e2e
 ```
 
 The end-to-end tests (`tests/e2e/`) start a real Chromium with VEIL loaded as an unpacked extension and a fake AI chat site. They check that the "AI" never receives a real value, that replies show the real values again, and that paste, rich-text boxes, Urdu/Hindi names, natural names and per-site switches work. They need Chromium: set `CHROMIUM_PATH`, or run `npx playwright-core install chromium` first.
+
+## Contributing
+
+Reports of something VEIL missed, or changed when it should not have, help most. Use made-up details in your example. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). The bundled phone number rules come from Google's libphonenumber. Names come from Wikidata and places from GeoNames.

@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/Ali2191/veil/actions/workflows/test.yml/badge.svg)](https://github.com/Ali2191/veil/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-green)
+![Version 1.2.1](https://img.shields.io/badge/version-1.2.1-green)
 
 A Chrome extension that replaces private details with placeholders before they reach an AI chat, then restores the real values locally in the reply.
 
@@ -17,7 +17,7 @@ Works on **any AI chat website**. ChatGPT, Claude, Gemini, Perplexity, Copilot, 
 
 ## Install
 
-VEIL is not in the Chrome Web Store yet, so you load it from this repository. You need Chrome 116 or newer.
+You load VEIL straight from this repository. It needs Chrome 116 or newer.
 
 1. Download the code: **Code > Download ZIP** and unzip it, or `git clone https://github.com/Ali2191/veil.git`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
@@ -31,8 +31,8 @@ VEIL is not in the Chrome Web Store yet, so you load it from this repository. Yo
 - **Replies:** placeholders are replaced with your real values, in the same soft green.
 - **Copying:** selecting text, or using the site's own copy button, gives the real values.
 - **Paste:** pasted text is cleaned before the site's scripts can read it.
-- **Strict mode** (Settings → Strict mode, experimental): each detail is swapped the moment you finish typing it, instead of on Send.
-- **Natural names** (Settings → *Natural names*, experimental): people are swapped for believable stand-in names instead of `[PERSON_1]`. The stand-in matches the script (Latin, Urdu, Devanagari), likely gender and culture, is always the same for the same person, and is restored to the real name in replies. Other details keep placeholders.
+- **Strict mode** (Settings → Strict mode): each detail is swapped the moment you finish typing it, instead of on Send.
+- **Natural names** (Settings → *Natural names*): people are swapped for believable stand-in names instead of `[PERSON_1]`. The stand-in matches the script (Latin, Urdu, Devanagari), likely gender and culture, is always the same for the same person, and is restored to the real name in replies. Other details keep placeholders.
 - **Toolbar icon:** turns VEIL on or off for the current site, and remembers it. Messaging and email sites (WhatsApp, Gmail, Slack…) stay off by default, so messages to people are never altered.
 - **Side panel** (**Alt+Shift+V**, or *Open VEIL panel* in the popup): compose privately, restore any pasted reply, manage your vault and settings.
 
@@ -63,7 +63,7 @@ Everything runs on the user's device: rules, checksums and dictionaries, with no
 | **Names** | 54,000 given names and 22,000 family names from Wikidata (Latin and Urdu/Arabic scripts), plus clues ("my name is", "Dear", titles, sign-offs). Common English words and city names are excluded. |
 | **Addresses** | South Asian, US/UK and continental formats (Hauptstraße 12, Rue de Rivoli 10) with 38,000 GeoNames cities. Also lowercase chat style (*house no 5 street 3 sector G-11/2 islamabad*) and free text: landmarks when someone says where they live (*behind Model Town Park*) and area names (*Bahria Town Phase 2*, *Model Town, Lahore*) |
 | **Urdu and Arabic script** | Names from cues (نام، جناب، محترمہ، بھائی، صاحب، میں … ہوں), about 300 Urdu given names and 100 surnames, and the Arabic-script names in the dictionaries. Spelling variants match (ي/ی, ك/ک, ه/ہ). Punjabi (ناں), Sindhi (نالو), Pashto (نوم) and Arabic (اسمي، السيد) name cues too. Addresses (مکان نمبر، گلی، محلہ، کالونی، سیکٹر), landmarks (… پارک کے پیچھے رہتا ہوں), form labels (نام:، فون:، پتہ:), organizations (…پرائیویٹ لمیٹڈ), ID, date-of-birth and account cues. |
-| **Hindi (Devanagari)** | Names from cues (नाम، श्री، श्रीमती، भैया، जी، मैं … हूँ) and a list of Hindi given names and surnames (nukta and chandrabindu spellings match). Aadhaar, PAN, account, passport, phone and date-of-birth cues, addresses (मकान नंबर, गली, मोहल्ला, सेक्टर), landmarks and form labels. There are no Devanagari names in the dictionaries, so uncommon Hindi names need a cue. |
+| **Hindi (Devanagari)** | Names from cues (नाम، श्री، श्रीमती، भैया، जी، मैं … हूँ) and a list of Hindi given names and surnames (nukta and chandrabindu spellings match). Aadhaar, PAN, account, passport, phone and date-of-birth cues, addresses (मकान नंबर, गली, मोहल्ला, सेक्टर), landmarks and form labels. Uncommon Hindi names are found through their cue. |
 | **Roman Urdu / Hinglish** | Lowercase names with a cue: *hamza bhai ko…*, *ayesha ne kaha*, *main bilal hun*, *naam hamza tariq hai*, *salam hamza*, *mera dost imran*. Names that are also everyday words (*sara*, *kamal*, *noor*) need a stronger cue. |
 | **Usernames** | `@handles`, and *instagram …*, *telegram username …*, *github: …*. Code decorators and package names (`@Override`, `@types/node`) are left alone. |
 | **Structure** | `Name: …` forms, JSON/YAML keys, `.env` files, CSV/TSV/Markdown tables with name/email/phone columns |
@@ -83,16 +83,14 @@ Full policy: [PRIVACY.md](PRIVACY.md).
 - **Retention.** Placeholders can expire after 1–90 days. You can delete them one by one or clear them all.
 - **Never written into editors.** Real values are never restored into a text box, so they can't be re-sent by accident.
 
-### Limits
+### Getting the most privacy
 
-- **Natural names** replace words the page may also use elsewhere: if a stand-in first name appears in the site's own text (a sidebar title, say), VEIL shows the real name there too while that mapping exists. Placeholders never have this problem, so they stay the default.
-- Restoring real values in the page means the site's scripts *could* read them from the page. For the strictest setup, turn off **Show real values in replies** in Settings and read replies in the Restore tab.
-- In the default mode, the site can see keystrokes before you press Send. Strict mode shortens that window to the moment you finish each detail.
-- Replies shown inside editable blocks (e.g. ChatGPT's email cards) keep their placeholders, because the site saves edits made there. Use the **Copy with real values** button shown on the block.
-- Detection is rule-based: fast, predictable and offline, but not perfect. Uncommon names without a cue ("Zorblax went home") can be missed. Add your own details under **Vault → Always protect** so they are always caught.
-- Public figures' names are also treated as names. Add them to **Never protect** if the AI needs them.
-- Surrounding context (job title, employer, city) can still identify someone. VEIL pseudonymizes; it does not make text anonymous.
-- Site markup changes over time. Each site has layered selectors plus generic fallbacks (`lib/sites.js`).
+- **Hide values from the site as well.** Restored values are drawn into the page, where the site's own scripts could read them. Turn off **Show real values in replies** in Settings and read replies in the panel's Restore tab, and the page only ever holds placeholders.
+- **Swap while typing.** In the default mode details are swapped when you press Send. Strict mode swaps each one as soon as you finish it.
+- **Add the names only you know.** Detection uses rules and dictionaries, so put unusual names, project names and nicknames under **Vault → Always protect** and they are caught every time. Put public figures you want the AI to recognise under **Never protect**.
+- **Think about the rest of the sentence.** A job title, employer and city can identify someone without a name. The sensitive-topic underline points out where to look twice.
+- **Editable replies** (ChatGPT's email cards, for example) keep their placeholders, because the site saves what is in them. The **Copy with real values** button on the block gives you the finished text.
+- **Natural names in menus.** In a site's menus and sidebars only full stand-in names are turned back, so a first name that belongs to the site stays as it is.
 
 ## Project layout
 
@@ -135,7 +133,7 @@ npm install
 npm run e2e
 ```
 
-The end-to-end tests (`tests/e2e/`) start a real Chromium with VEIL loaded as an unpacked extension and a fake AI chat site. They check that the "AI" never receives a real value, that replies show the real values again, and that paste, rich-text boxes, Urdu/Hindi names, natural names and per-site switches work. They need Chromium: set `CHROMIUM_PATH`, or run `npx playwright-core install chromium` first.
+The end-to-end tests (`tests/e2e/`) start a real Chromium with VEIL loaded as an unpacked extension and a fake AI chat site. They check that the "AI" never receives a real value, that replies show the real values again, and that paste, rich-text boxes, Urdu/Hindi names, natural names, strict mode and per-site switches work. They need Chromium: set `CHROMIUM_PATH`, or run `npx playwright-core install chromium` first.
 
 ## Contributing
 

@@ -17,6 +17,8 @@ async function launch(settings = {}) {
     viewport: { width: 1000, height: 800 },
   });
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker', { timeout: 15000 });
+  // The worker is announced a moment before its extension APIs are ready.
+  await until(() => worker.evaluate(() => typeof chrome !== 'undefined' && !!chrome.storage), 'the extension to start', 15000);
   const setSettings = (patch) => worker.evaluate(async (p) => {
     const { settings } = await chrome.storage.local.get('settings');
     await chrome.storage.local.set({ settings: { ...(settings || {}), ...p } });

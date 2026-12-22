@@ -74,6 +74,10 @@ test('natural names: the AI sees a stand-in name, the page shows the real one', 
   await sendClick(page);
   await until(() => site.received.length === 2, 'second message');
   assert.equal(/write to (.+?) \(/.exec(site.received[1])[1], stand, 'same person, same stand-in');
+  // the site's own menu keeps a lone first name that happens to match, but shows the full stand-in as the real name
+  await page.evaluate((n) => { document.getElementById('side').innerHTML = `<p>${n.split(' ')[0]} (site staff)</p><p>Letter to ${n}</p>`; }, stand);
+  await until(async () => (await page.locator('#side').innerText()).includes('Letter to Hamza Tariq'), 'the full stand-in in the menu');
+  assert.ok((await page.locator('#side').innerText()).includes(`${stand.split(' ')[0]} (site staff)`), 'the menu text is unchanged');
 }));
 
 test('Urdu and Hindi names are protected and restored', { timeout: 60000 }, () => withBrowser({}, async ({ site, b }) => {
@@ -125,3 +129,21 @@ test('turning VEIL off for a site is respected', { timeout: 60000 }, () => withB
   await until(() => site.received.length === 1, 'the message to reach the AI');
   assert.equal(site.received[0], 'Email Sarah Khan at sarah@example.com');
 }));
+
+for (const [name, path, box] of [['a plain text box', 'chat.html', 'textarea'], ['a rich-text box', 'editor.html', '#box']]) {
+  test(`strict mode swaps details while you type in ${name}`, { timeout: 60000 }, () => withBrowser({ strict: true }, async ({ site, b }) => {
+    site.reply = () => 'I will call [PERSON_1].';
+    const page = await b.open(`${site.url}/${path}`);
+    const typed = () => page.evaluate((sel) => { const el = document.querySelector(sel); return el.value ?? el.innerText; }, box);
+    await page.click(box);
+    await page.keyboard.type('Call Sarah Khan on 0300-1234567 ');
+    await until(async () => /\[PERSON_1\].*\[PHONE_1\]/.test(await typed()), 'the details to be swapped before sending');
+    assert.ok(!/Sarah|1234567/.test(await typed()));
+    await page.keyboard.type('about the invoice');
+    assert.match(await typed(), /^Call \[PERSON_1\] on \[PHONE_1\]\s+about the invoice\s*$/, 'the cursor stays where it was');
+    if (path === 'chat.html') await sendClick(page); else await page.keyboard.press('Enter');
+    await until(() => site.received.length === 1, 'the message to reach the AI');
+    assert.ok(!/Sarah|1234567/.test(site.received[0]), site.received[0]);
+    await until(async () => (await logText(page)).includes('I will call Sarah Khan.'), 'the reply to be restored');
+  }));
+}

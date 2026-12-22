@@ -1,6 +1,6 @@
 {
   "name": "veil",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "VEIL — Private AI. Chrome extension that swaps private details for placeholders before they reach an AI chat.",
   "scripts": {
@@ -12,6 +12,6 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "playwright-core": "^1.56.1"
+    "playwright-core": "^1.66.1"
   }
 }

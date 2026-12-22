@@ -565,6 +565,11 @@
   const restoreOn = () => siteOn() && stateReady && settings.restoreInPage;
   let observing = false;
 
+  // Outside the conversation (menus, sidebars, page headers) a lone first name is more likely to be the
+  // site's own text than a stand-in, so only full stand-in names are restored there.
+  const SITE_TEXT = 'nav, aside, footer, body > header, [role="navigation"], [role="banner"], [role="complementary"], title';
+  const restoreText = (text, el) => VeilTokens.restore(text, look, null, null, !!(el && el.closest(SITE_TEXT)));
+
   function skipText(node) {
     const p = node.parentElement;
     if (!p || SKIP_TAGS.has(p.tagName)) return true;
@@ -578,7 +583,7 @@
     if (t && v === t.shown) return;
     if (!VeilTokens.mightContainToken(v)) { if (t) tracked.delete(node); return; }
     if (skipText(node)) { if (t) tracked.delete(node); noteEditable(node); return; }
-    const r = VeilTokens.restore(v, look);
+    const r = restoreText(v, node.parentElement);
     if (!r.count) { tracked.delete(node); return; }
     tracked.set(node, { orig: v, shown: r.text, parts: r.parts });
     node.nodeValue = r.text;
@@ -592,7 +597,7 @@
       if (run.length > 1) {
         const joined = run.map((n) => n.nodeValue).join('');
         if (VeilTokens.mightContainToken(joined)) {
-          const r = VeilTokens.restore(joined, look);
+          const r = restoreText(joined, parent);
           if (r.count) {
             run.forEach((n, i) => {
               const shown = i === 0 ? r.text : '';

@@ -5,7 +5,7 @@ const http = require('node:http');
 const page = (title, body, script) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 <style>body{font:16px sans-serif;margin:24px;max-width:720px}#log div{margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:6px}
 textarea,.ProseMirror{width:100%;min-height:80px;border:1px solid #888;padding:8px;box-sizing:border-box}</style></head>
-<body><h1>${title}</h1><div id="log"></div>${body}<script>${script}</script></body></html>`;
+<body><nav id="side"></nav><h1>${title}</h1><div id="log"></div>${body}<script>${script}</script></body></html>`;
 
 // Shared page logic: take the text from the box, show it, post it, show the reply.
 const logic = (getText, clear) => `
